@@ -1634,9 +1634,6 @@
               <button class="toggle-btn" id="groupToggle" onclick="toggleGrouping()">
                 <span class="switcher"></span><span>Группировать по валютам</span>
               </button>
-              <button class="toggle-btn active" id="turnoverToggleBtn" onclick="toggleShowTurnover()">
-                <span class="switcher"></span><span>Показывать обороты за период</span>
-              </button>
             </div>
           </div>
 
@@ -1697,6 +1694,7 @@
                 <button class="btn btn-outline" onclick="openContract()">Договор</button>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;">
+                <button class="btn btn-outline" onclick="openAccountSettings()">⚙ Настройка</button>
                 <button class="btn btn-outline" onclick="toast('Информация по счёту обновлена')">⟳ Обновить</button>
               </div>
             </div>
@@ -3666,6 +3664,26 @@
     </div>
     <div class="modal-actions">
       <button class="btn btn-primary" onclick="closeModal('summaryModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="accountSettingsModal">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="closeModal('accountSettingsModal')">×</button>
+    <h2>Настройки отображения</h2>
+    <div class="modal-sub">Параметры карточки счёта</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border-radius:10px; border:1px solid #e3e9f2; background:#fff; cursor:pointer;" onclick="toggleShowTurnover()">
+      <div>
+        <div style="font-weight:600; font-size:13px; margin-bottom:2px;">Показывать обороты за период</div>
+        <div style="font-size:12px; color:#7a8aa3;">Блок с входящим остатком, приходом, расходом и исходящим остатком</div>
+      </div>
+      <button type="button" class="toggle-btn" id="turnoverToggleBtn" style="padding:7px 10px;" onclick="event.stopPropagation(); toggleShowTurnover();">
+        <span class="switcher"></span>
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('accountSettingsModal')">Готово</button>
     </div>
   </div>
 </div>
@@ -6577,6 +6595,11 @@ function toggleShowTurnover() {
   syncTurnoverToggle();
   applyTurnoverVisibility();
 }
+function openAccountSettings() {
+  syncTurnoverToggle();
+  openModal('accountSettingsModal');
+}
+
 function syncTurnoverToggle() {
   const btn = document.getElementById('turnoverToggleBtn');
   if (btn) btn.classList.toggle('active', !!settings.showTurnover);
