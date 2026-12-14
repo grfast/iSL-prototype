@@ -3400,24 +3400,18 @@
 
                 <!-- Карточка 2: Настройка -->
                 <div class="metric-card" style="padding: 20px;">
-                  <div class="label" style="margin-bottom: 12px;">Настройка</div>
+                  <div class="label" style="margin-bottom: 10px;">Настройка</div>
 
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
-                    <div>
-                      <div style="font-size:13px; font-weight:600; color:#1a2233;">Сервис 1С Direct</div>
-                      <div style="font-size:11px; color:#7a8aa3; margin-top:2px;">Интеграция с 1С</div>
-                    </div>
-                    <button type="button" class="toggle-btn active" id="oneCDirectToggle" onclick="toggleSalary1CDirect()" aria-label="Сервис 1С Direct">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; min-height:30px;">
+                    <div style="font-size:13px; font-weight:600; color:#1a2233;">Сервис 1С Direct ЗП</div>
+                    <button type="button" class="toggle-btn active" id="oneCDirectToggle" onclick="toggleSalary1CDirect()" aria-label="Сервис 1С Direct ЗП">
                       <span class="switcher"></span>
                     </button>
                   </div>
 
-                  <div>
-                    <label for="salaryDefaultAccount" style="display:block; font-size:11px; color:#5a6b85; font-weight:600; margin-bottom:5px;">Счёт по умолчанию</label>
-                    <select id="salaryDefaultAccount" onchange="onSalaryDefaultAccountChange()" style="width:100%; padding:8px 10px; border:1px solid #d3dce9; border-radius:8px; font:inherit; font-size:12px; color:#1a2233; background:#fff;">
-                      <option value="">— не выбран —</option>
-                    </select>
-                  </div>
+                  <select id="salaryDefaultAccount" onchange="onSalaryDefaultAccountChange()" aria-label="Счёт по умолчанию" style="display:block; width:100%; padding:8px 10px; border:1px solid #d3dce9; border-radius:8px; font:inherit; font-size:12px; color:#1a2233; background:#fff;">
+                    <option value="">— выберите счёт —</option>
+                  </select>
                 </div>
 
                 <!-- Карточка 3: Сотрудники -->
