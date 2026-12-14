@@ -3398,13 +3398,25 @@
                   </div>
                 </div>
 
-                <!-- Карточка 2: Менеджер -->
-                <div class="metric-card" style="padding: 20px; display: flex; align-items: center; gap: 16px;">
-                  <div style="width: 56px; height: 56px; border-radius: 50%; background: url('https://i.pravatar.cc/150?img=11') center/cover; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.1);"></div>
+                <!-- Карточка 2: Настройка -->
+                <div class="metric-card" style="padding: 20px;">
+                  <div class="label" style="margin-bottom: 12px;">Настройка</div>
+
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+                    <div>
+                      <div style="font-size:13px; font-weight:600; color:#1a2233;">Сервис 1С Direct</div>
+                      <div style="font-size:11px; color:#7a8aa3; margin-top:2px;">Интеграция с 1С</div>
+                    </div>
+                    <button type="button" class="toggle-btn active" id="oneCDirectToggle" onclick="toggleSalary1CDirect()" aria-label="Сервис 1С Direct">
+                      <span class="switcher"></span>
+                    </button>
+                  </div>
+
                   <div>
-                    <div class="label" style="margin-bottom: 2px;">Ваш менеджер</div>
-                    <div style="font-size: 14px; font-weight: 700; color: #1a2233; margin-bottom: 2px;">Вадим Железняк</div>
-                    <div style="font-size: 13px; color: #5a6b85; font-weight: 500;">+7 (999) 111-22-33</div>
+                    <label for="salaryDefaultAccount" style="display:block; font-size:11px; color:#5a6b85; font-weight:600; margin-bottom:5px;">Счёт по умолчанию</label>
+                    <select id="salaryDefaultAccount" onchange="onSalaryDefaultAccountChange()" style="width:100%; padding:8px 10px; border:1px solid #d3dce9; border-radius:8px; font:inherit; font-size:12px; color:#1a2233; background:#fff;">
+                      <option value="">— не выбран —</option>
+                    </select>
                   </div>
                 </div>
 
@@ -9143,6 +9155,8 @@ if (!salaryEmployees.some(e => e.id === 8)) {
   DataStore.saveNow('salaryEmployees');
 }
 
+const salarySettings = DataStore.attach('salarySettings', { oneCDirect: true, defaultAccountId: null });
+
 let salaryPayments = DataStore.attach('salaryPayments', []);
 
 /* Однократная очистка ранее сохранённой истории выплат */
@@ -9209,6 +9223,34 @@ let registerSession = {
 /* =====================================================================
    СВОДКА
    ===================================================================== */
+function renderSalarySettings() {
+  const toggle = document.getElementById('oneCDirectToggle');
+  if (toggle) toggle.classList.toggle('active', !!salarySettings.oneCDirect);
+
+  const select = document.getElementById('salaryDefaultAccount');
+  if (!select) return;
+  const rubAccounts = accounts.filter(a => a.status !== 'closed' && a.currency === 'RUB');
+  select.innerHTML = '<option value="">— не выбран —</option>' + rubAccounts.map(a =>
+    `<option value="${a.id}">${escapeHtml(a.number)} · остаток ${fmtMoney(a.balance || 0)} ₽</option>`
+  ).join('');
+  const selected = rubAccounts.some(a => a.id === salarySettings.defaultAccountId) ? salarySettings.defaultAccountId : '';
+  select.value = String(selected || '');
+}
+
+function toggleSalary1CDirect() {
+  salarySettings.oneCDirect = !salarySettings.oneCDirect;
+  renderSalarySettings();
+  toast(salarySettings.oneCDirect ? 'Сервис 1С Direct включён' : 'Сервис 1С Direct выключен');
+}
+
+function onSalaryDefaultAccountChange() {
+  const select = document.getElementById('salaryDefaultAccount');
+  const value = select ? Number(select.value) : 0;
+  salarySettings.defaultAccountId = value || null;
+  renderSalarySettings();
+  if (value) toast('Счёт по умолчанию сохранён');
+}
+
 function updateSalaryMetrics() {
   const connected = salaryEmployees.filter(e => e.status !== 'archive').length;
   
@@ -10660,8 +10702,9 @@ const PAYOUT_VO_OPTIONS = `
   <option value="70040">70040 — Выплаты социального характера</option>`;
 
 function payoutAccountsOptions() {
+  const defaultId = salarySettings.defaultAccountId;
   return accounts.filter(a => a.status !== 'closed' && a.currency === 'RUB').map(a =>
-    `<option value="${a.id}">${escapeHtml(a.number)} · ${escapeHtml(a.currency)} · остаток ${fmtMoney(a.balance || 0)} ₽</option>`
+    `<option value="${a.id}"${a.id === defaultId ? ' selected' : ''}>${escapeHtml(a.number)} · ${escapeHtml(a.currency)} · остаток ${fmtMoney(a.balance || 0)} ₽</option>`
   ).join('');
 }
 
@@ -11104,6 +11147,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* Инициализация раздела ЗП */
 updateSalaryMetrics();
+renderSalarySettings();
 renderSalaryEmployees();
 renderSalaryOtherBank();
 
