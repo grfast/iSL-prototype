@@ -1371,6 +1371,8 @@
   }
   .gis-switch-btn:hover { border-color: #4a9eff; color: #2b6cb0; }
   .gis-switch-btn.active { background: #e6f0ff; border-color: #4a9eff; color: #2b6cb0; }
+  .gis-switch-btn .badge { margin-left:6px; padding:2px 7px; font-size:10px; vertical-align:middle; background:#e6f0ff; color:#2b6cb0; }
+  .gis-switch-btn.active .badge { background:#fff; }
   .gis-participant-value { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .gis-desc-input {
     width: 100%; box-sizing: border-box; padding: 6px 8px;
@@ -2611,8 +2613,8 @@
           <div class="page-head-left" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <h1 style="margin:0;">Счета на оплату</h1>
             <div class="gis-switch">
-              <button type="button" class="gis-switch-btn active" data-gis-tab="gmp" onclick="switchGisTab('gmp')">ГИС ГМП</button>
-              <button type="button" class="gis-switch-btn" data-gis-tab="oo" onclick="switchGisTab('oo')">ГИС Одно окно экспортера</button>
+              <button type="button" class="gis-switch-btn active" data-gis-tab="gmp" onclick="switchGisTab('gmp')">ГИС ГМП <span class="badge" id="gisGmpTabCount" style="display:none;">0</span></button>
+              <button type="button" class="gis-switch-btn" data-gis-tab="oo" onclick="switchGisTab('oo')">ГИС Одно окно экспортера <span class="badge" id="gisOoTabCount" style="display:none;">0</span></button>
             </div>
           </div>
         </div>
@@ -2624,7 +2626,7 @@
             <div class="gis-subtab-sub">Начисления, полученные из ГИС ГМП</div>
           </button>
           <button type="button" class="gis-subtab" data-gis-subtab="requisites" onclick="switchGisSubtab('requisites')">
-            <div class="gis-subtab-title">Поисковые реквизиты <span class="badge badge-info" id="gisRequisitesCount" style="display:none;">0</span></div>
+            <div class="gis-subtab-title">Поисковые реквизиты</div>
             <div class="gis-subtab-sub">Автопарк и поиск по реквизитам организации</div>
           </button>
         </div>
@@ -8332,6 +8334,7 @@ function renderGisOoList(list) {
   if (!tbody) return;
 
   gisOoLastList = list;
+  updateGisTabBadges();
 
   tbody.innerHTML = list.map(inv => {
     const checked = gisOoSelected.has(inv.id);
@@ -8470,12 +8473,12 @@ function renderGisCharges() {
   const list = gisGmpCharges.filter(c => !typeFilter || c.type === typeFilter);
   gisVisibleCharges = list;
   const unpaidCount = gisGmpCharges.length;
-  ['gisChargesCount', 'gisRequisitesCount'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = unpaidCount;
-    el.style.display = unpaidCount > 0 ? '' : 'none';
-  });
+  const countEl = document.getElementById('gisChargesCount');
+  if (countEl) {
+    countEl.textContent = unpaidCount;
+    countEl.style.display = unpaidCount > 0 ? '' : 'none';
+  }
+  updateGisTabBadges();
 
   tbody.innerHTML = list.map(c => {
     const checked = gisSelectedCharges.has(c.id);
@@ -8528,6 +8531,21 @@ function toggleGisOrgSearch() {
   gisOrgSearch.enabled = !gisOrgSearch.enabled;
   renderGisOrgSearch();
   toast(gisOrgSearch.enabled ? 'Поиск по реквизитам организации подключён' : 'Поиск по реквизитам организации отключён');
+}
+
+function updateGisTabBadges() {
+  const gmp = document.getElementById('gisGmpTabCount');
+  if (gmp) {
+    const count = gisGmpCharges.length;
+    gmp.textContent = count;
+    gmp.style.display = count > 0 ? '' : 'none';
+  }
+  const oo = document.getElementById('gisOoTabCount');
+  if (oo) {
+    const count = gisOoInvoices.length;
+    oo.textContent = count;
+    oo.style.display = count > 0 ? '' : 'none';
+  }
 }
 
 function renderGisRequisites() {
