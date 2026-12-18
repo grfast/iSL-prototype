@@ -2625,7 +2625,7 @@
           </button>
           <button type="button" class="gis-subtab" data-gis-subtab="requisites" onclick="switchGisSubtab('requisites')">
             <div class="gis-subtab-title">Поисковые реквизиты</div>
-            <div class="gis-subtab-sub">Заведены в разрезе типов начислений</div>
+            <div class="gis-subtab-sub">Автопарк и поиск по реквизитам организации</div>
           </button>
         </div>
 
@@ -2673,23 +2673,28 @@
         </div>
 
         <div id="gisSubpanelRequisites" style="display:none;">
-          <div class="card card-flush gis-tab-panel">
-            <div class="filters-bar" style="border:none; border-bottom:1px solid #eef2f8; border-radius:0; margin:0;">
-              <input type="text" class="search" id="gisReqSearch" placeholder="Поиск по типу, реквизиту, значению или описанию..." oninput="renderGisRequisites()">
-              <select id="gisReqTypeFilter" onchange="renderGisRequisites()">
-                <option value="">Все типы</option>
-                <option value="Штрафы ГИБДД">Штрафы ГИБДД</option>
-                <option value="Штрафы МАДИ">Штрафы МАДИ</option>
-                <option value="Федеральная налоговая служба">Федеральная налоговая служба</option>
-                <option value="ФССП">ФССП</option>
-              </select>
-              <button class="filter-reset" onclick="resetGisReqFilters()">Сбросить</button>
-              <button class="btn btn-primary" style="margin-left:auto;" onclick="openGisAddRequisite()">+ Добавить</button>
+          <div class="card" style="margin-bottom:16px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div style="min-width:260px; flex:1;">
+              <div style="font-size:14px; font-weight:700; color:#1a2233;">Поиск всех начислений по реквизитам организации</div>
+              <div class="field-hint" style="margin-top:4px;">Автоматический поиск начислений по реквизитам организации</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span id="gisOrgSearchStatus" class="badge badge-neutral">Не подключено</span>
+              <button id="gisOrgSearchBtn" class="btn btn-primary btn-sm" onclick="toggleGisOrgSearch()">Подключить</button>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div class="register-card-head">
+              <div>
+                <div class="section-title" style="margin:0;"><span>Автопарк</span></div>
+                <div class="field-hint" style="margin-top:4px;">Штрафы ГИБДД: поиск по гос. номеру и СТС</div>
+              </div>
+              <button class="btn btn-primary" onclick="openGisAddRequisite('gibdd', 'autopark')">+ Добавить</button>
             </div>
             <div class="table-wrap" style="border:none; border-radius:0;">
-              <table style="min-width:820px;">
+              <table style="min-width:720px;">
                 <thead><tr>
-                  <th class="no-sort">Тип начисления</th>
                   <th class="no-sort">Реквизит</th>
                   <th class="no-sort">Значение</th>
                   <th class="no-sort">Описание</th>
@@ -2698,7 +2703,7 @@
                 <tbody id="gisReqBody"></tbody>
               </table>
             </div>
-            <div id="gisReqEmpty" class="empty" style="display:none;">Поисковые реквизиты не заведены</div>
+            <div id="gisReqEmpty" class="empty" style="display:none;">Автопарк пуст</div>
           </div>
         </div>
         </div>
@@ -2763,11 +2768,18 @@
       <div class="modal-overlay" id="gisAddModal">
         <div class="modal" style="max-width:540px;">
           <button class="modal-close" onclick="closeModal('gisAddModal')">×</button>
-          <h2>Добавить поисковый реквизит</h2>
-          <div class="modal-sub">Выберите тип начисления и задайте реквизит для поиска.</div>
-          <div class="form-group">
+          <h2 id="gisAddModalTitle">Добавить поисковый реквизит</h2>
+          <div class="modal-sub" id="gisAddModalSub">Выберите тип начисления и задайте реквизит для поиска.</div>
+          <div class="form-group" id="gisAddTypeGroup">
             <label for="gisAddType">Тип начисления</label>
             <select id="gisAddType" onchange="onGisAddTypeChange()"></select>
+          </div>
+          <div class="form-group" id="gisAddRequisiteGroup" style="display:none;">
+            <label for="gisAddRequisite">Реквизит</label>
+            <select id="gisAddRequisite" onchange="onGisAddRequisiteChange()">
+              <option value="Гос. номер">Гос. номер</option>
+              <option value="СТС">СТС</option>
+            </select>
           </div>
           <div class="form-group" id="gisAddClientBlock" style="display:none;">
             <label class="po-check" style="margin:0;">
@@ -8157,11 +8169,14 @@ const gisGmpCharges = DataStore.attach('gisGmpCharges', [
   ...GIS_TEST_CHARGES
 ]);
 
+const gisOrgSearch = DataStore.attach('gisOrgSearch', { enabled: false });
+
 const gisGmpRequisites = DataStore.attach('gisGmpRequisites', [
   { id: 1, type: 'Штрафы ГИБДД', requisite: 'Гос. номер', value: 'А123ВС 777, В456ЕК 50', description: 'Корпоративные автомобили', source: 'manual', enabled: true },
   { id: 2, type: 'Штрафы МАДИ', requisite: 'Гос. номер', value: 'А123ВС 777', description: 'Служебный автомобиль', source: 'manual', enabled: true },
   { id: 3, type: 'Федеральная налоговая служба', requisite: 'ИНН', value: '7712345678', description: 'Налоги организации', source: 'client', enabled: true },
-  { id: 4, type: 'ФССП', requisite: 'ИНН', value: '7712345678', description: 'Исполнительные производства', source: 'client', enabled: false }
+  { id: 4, type: 'ФССП', requisite: 'ИНН', value: '7712345678', description: 'Исполнительные производства', source: 'client', enabled: false },
+  { id: 5, type: 'Штрафы ГИБДД', requisite: 'СТС', value: '77 12 345678', description: 'Корпоративный автомобиль', source: 'manual', enabled: true }
 ]);
 
 /* Миграция ранее сохранённых демо-данных к новому справочнику */
@@ -8174,6 +8189,16 @@ const GIS_LEGACY_TYPES = {
 };
 
 let gisMigrated = false;
+
+const GIS_STS_SEEDED_KEY = 'banklk:v1:gisStsSeeded';
+if (!localStorage.getItem(GIS_STS_SEEDED_KEY)) {
+  if (!gisGmpRequisites.some(r => r.type === 'Штрафы ГИБДД' && r.requisite === 'СТС')) {
+    const nextId = gisGmpRequisites.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0) + 1;
+    gisGmpRequisites.push({ id: nextId, type: 'Штрафы ГИБДД', requisite: 'СТС', value: '77 12 345678', description: 'Корпоративный автомобиль', source: 'manual', enabled: true });
+    gisMigrated = true;
+  }
+  localStorage.setItem(GIS_STS_SEEDED_KEY, '1');
+}
 
 gisGmpCharges.forEach(c => {
   const mapped = GIS_LEGACY_TYPES[c.type];
@@ -8200,7 +8225,8 @@ gisGmpRequisites.forEach(r => {
   const mapped = GIS_LEGACY_TYPES[r.type];
   if (mapped && mapped !== r.type) { r.type = mapped; gisMigrated = true; }
   if (r.type === 'Штрафы ГИБДД' || r.type === 'Штрафы МАДИ') {
-    if (r.requisite !== 'Гос. номер') { r.requisite = 'Гос. номер'; gisMigrated = true; }
+    const allowedRequisites = r.type === 'Штрафы ГИБДД' ? ['Гос. номер', 'СТС'] : ['Гос. номер'];
+    if (allowedRequisites.indexOf(r.requisite) < 0) { r.requisite = 'Гос. номер'; gisMigrated = true; }
     if (r.value) {
       const normalized = r.value.replace(/([А-ЯЁ]\d{3}[А-ЯЁ]{2})(\d{2,3})/gi, '$1 $2');
       if (normalized !== r.value) { r.value = normalized; gisMigrated = true; }
@@ -8476,23 +8502,39 @@ function renderGisCharges() {
   updateGisBulk();
 }
 
+function renderGisOrgSearch() {
+  const status = document.getElementById('gisOrgSearchStatus');
+  const btn = document.getElementById('gisOrgSearchBtn');
+  if (!status || !btn) return;
+  if (gisOrgSearch.enabled) {
+    status.textContent = 'Подключено';
+    status.className = 'badge badge-ok';
+    btn.textContent = 'Отключить';
+    btn.className = 'btn btn-outline btn-sm';
+  } else {
+    status.textContent = 'Не подключено';
+    status.className = 'badge badge-neutral';
+    btn.textContent = 'Подключить';
+    btn.className = 'btn btn-primary btn-sm';
+  }
+}
+
+function toggleGisOrgSearch() {
+  gisOrgSearch.enabled = !gisOrgSearch.enabled;
+  renderGisOrgSearch();
+  toast(gisOrgSearch.enabled ? 'Поиск по реквизитам организации подключён' : 'Поиск по реквизитам организации отключён');
+}
+
 function renderGisRequisites() {
   const tbody = document.getElementById('gisReqBody');
   if (!tbody) return;
 
-  const query = ((document.getElementById('gisReqSearch') || {}).value || '').trim().toLowerCase();
-  const typeFilter = (document.getElementById('gisReqTypeFilter') || {}).value || '';
+  renderGisOrgSearch();
 
-  const list = gisGmpRequisites.filter(r => {
-    if (typeFilter && r.type !== typeFilter) return false;
-    if (!query) return true;
-    const hay = [r.type, r.requisite, r.value, r.description].join(' ').toLowerCase();
-    return hay.includes(query);
-  });
+  const list = gisGmpRequisites.filter(r => r.type === 'Штрафы ГИБДД');
   tbody.innerHTML = list.map(r => {
     return '<tr>' +
-      '<td><div style="font-weight:600;">' + escapeHtml(r.type) + '</div></td>' +
-      '<td>' + escapeHtml(r.requisite) + '</td>' +
+      '<td><div style="font-weight:600;">' + escapeHtml(r.requisite) + '</div></td>' +
       '<td><span class="acc-num">' + escapeHtml(r.value || '—') + '</span></td>' +
       '<td><input type="text" class="gis-desc-input" value="' + escapeHtml(r.description || '') + '" placeholder="Добавить описание" oninput="updateGisRequisiteDescription(' + r.id + ', this.value)"></td>' +
       '<td class="actions-cell"><button class="gis-icon-btn" title="Удалить реквизит" onclick="openGisDeleteRequisite(' + r.id + ')">🗑</button></td>' +
@@ -8673,12 +8715,24 @@ function gisTypeByKey(key) {
   return GIS_TYPES.find(t => t.key === key) || GIS_TYPES[0];
 }
 
-function openGisAddRequisite() {
+function openGisAddRequisite(presetKey, mode) {
   const typeSel = document.getElementById('gisAddType');
   if (!typeSel) return;
 
   typeSel.innerHTML = GIS_TYPES.map(t => '<option value="' + t.key + '">' + t.label + '</option>').join('');
-  typeSel.value = GIS_TYPES[0].key;
+  typeSel.value = presetKey || GIS_TYPES[0].key;
+
+  const typeGroup = document.getElementById('gisAddTypeGroup');
+  if (typeGroup) typeGroup.style.display = mode === 'autopark' ? 'none' : '';
+  const reqSel = document.getElementById('gisAddRequisite');
+  if (reqSel) reqSel.value = 'Гос. номер';
+
+  const title = document.getElementById('gisAddModalTitle');
+  const sub = document.getElementById('gisAddModalSub');
+  if (title) title.textContent = mode === 'autopark' ? 'Добавить реквизит автопарка' : 'Добавить поисковый реквизит';
+  if (sub) sub.textContent = mode === 'autopark'
+    ? 'Выберите реквизит автомобиля — гос. номер или СТС — и укажите значение.'
+    : 'Выберите тип начисления и задайте реквизит для поиска.';
 
   const client = document.getElementById('gisAddUseClient');
   if (client) { client.checked = false; client.disabled = false; }
@@ -8706,10 +8760,23 @@ function openGisAddRequisite() {
   openModal('gisAddModal');
 }
 
+function onGisAddRequisiteChange() {
+  const reqSel = document.getElementById('gisAddRequisite');
+  const requisite = reqSel ? reqSel.value : 'Гос. номер';
+  const label = document.getElementById('gisAddValueLabel');
+  const value = document.getElementById('gisAddValue');
+  if (label) label.textContent = requisite === 'СТС' ? 'СТС' : 'Гос. номер (через запятую)';
+  if (value) value.placeholder = requisite === 'СТС' ? '77 12 345678' : 'А123ВС 777, В456ЕК 50';
+}
+
 function onGisAddTypeChange() {
   const key = document.getElementById('gisAddType').value;
   const type = gisTypeByKey(key);
   const clientOnly = !!type.clientOnly;
+
+  const reqGroup = document.getElementById('gisAddRequisiteGroup');
+  if (reqGroup) reqGroup.style.display = key === 'gibdd' ? '' : 'none';
+  if (key === 'gibdd') onGisAddRequisiteChange();
 
   const clientBlock = document.getElementById('gisAddClientBlock');
   const client = document.getElementById('gisAddUseClient');
@@ -8717,11 +8784,11 @@ function onGisAddTypeChange() {
   const value = document.getElementById('gisAddValue');
   const label = document.getElementById('gisAddValueLabel');
 
-  if (label) {
-    label.textContent = type.multiple ? 'Гос. номер (через запятую)' : 'ИНН (значение)';
+  if (label && key !== 'gibdd') {
+    label.textContent = clientOnly ? 'ИНН (значение)' : 'Значение реквизита';
   }
-  if (value) {
-    value.placeholder = type.multiple ? 'А123ВС 777, В456ЕК 50' : GIS_CLIENT_INN;
+  if (value && key !== 'gibdd') {
+    value.placeholder = clientOnly ? GIS_CLIENT_INN : 'Введите значение';
   }
 
   if (clientOnly) {
@@ -8770,11 +8837,12 @@ function saveGisRequisite() {
 
   const valueToSave = clientOnly ? GIS_CLIENT_INN : value;
   const source = clientOnly ? 'client' : 'manual';
-  const requisite = clientOnly ? 'ИНН' : type.requisite;
+  const reqSel = document.getElementById('gisAddRequisite');
+  const requisite = clientOnly ? 'ИНН' : (key === 'gibdd' && reqSel ? reqSel.value : type.requisite);
   const descEl = document.getElementById('gisAddDescription');
   const description = descEl ? descEl.value.trim() : '';
 
-  const duplicate = gisGmpRequisites.some(r => r.type === type.label && r.value === valueToSave);
+  const duplicate = gisGmpRequisites.some(r => r.type === type.label && r.requisite === requisite && r.value === valueToSave);
   if (duplicate) {
     toast('Такой реквизит уже заведён');
     return;
