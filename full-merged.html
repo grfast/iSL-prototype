@@ -2620,11 +2620,11 @@
         <div id="gisPanelGmp">
         <div class="gis-subtabs">
           <button type="button" class="gis-subtab active" data-gis-subtab="charges" onclick="switchGisSubtab('charges')">
-            <div class="gis-subtab-title">Неоплаченные начисления <span class="badge badge-info" id="gisChargesCount">0</span></div>
+            <div class="gis-subtab-title">Неоплаченные начисления <span class="badge badge-info" id="gisChargesCount" style="display:none;">0</span></div>
             <div class="gis-subtab-sub">Начисления, полученные из ГИС ГМП</div>
           </button>
           <button type="button" class="gis-subtab" data-gis-subtab="requisites" onclick="switchGisSubtab('requisites')">
-            <div class="gis-subtab-title">Поисковые реквизиты</div>
+            <div class="gis-subtab-title">Поисковые реквизиты <span class="badge badge-info" id="gisRequisitesCount" style="display:none;">0</span></div>
             <div class="gis-subtab-sub">Автопарк и поиск по реквизитам организации</div>
           </button>
         </div>
@@ -8469,8 +8469,13 @@ function renderGisCharges() {
   const typeFilter = (document.getElementById('gisChargeTypeFilter') || {}).value || '';
   const list = gisGmpCharges.filter(c => !typeFilter || c.type === typeFilter);
   gisVisibleCharges = list;
-  const countEl = document.getElementById('gisChargesCount');
-  if (countEl) countEl.textContent = list.length;
+  const unpaidCount = gisGmpCharges.length;
+  ['gisChargesCount', 'gisRequisitesCount'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = unpaidCount;
+    el.style.display = unpaidCount > 0 ? '' : 'none';
+  });
 
   tbody.innerHTML = list.map(c => {
     const checked = gisSelectedCharges.has(c.id);
