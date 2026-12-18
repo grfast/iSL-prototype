@@ -2673,17 +2673,15 @@
         </div>
 
         <div id="gisSubpanelRequisites" style="display:none; padding-top:20px;">
-          <div class="card" style="margin-bottom:16px; padding:16px 20px;">
-            <div style="display:grid; grid-template-columns:49.4% minmax(0,1fr); gap:16px; align-items:center;">
-              <div>
-                <div style="font-size:14px; font-weight:700; color:#1a2233;">Поиск всех начислений по реквизитам организации</div>
-                <div class="field-hint" style="margin-top:4px;">Автоматический поиск начислений по реквизитам организации</div>
-              </div>
+          <div class="card" style="margin-bottom:16px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div style="min-width:260px; flex:1;">
               <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                <span id="gisOrgSearchStatus" class="badge badge-neutral">Не подключено</span>
-                <button id="gisOrgSearchBtn" class="btn btn-primary btn-sm" onclick="toggleGisOrgSearch()">Подключить</button>
+                <span style="font-size:14px; font-weight:700; color:#1a2233;">Поиск всех начислений по реквизитам организации</span>
+                <span id="gisOrgSearchStatus" class="badge badge-err">Не подключено</span>
               </div>
+              <div class="field-hint" style="margin-top:4px;">Автоматический поиск начислений по реквизитам организации</div>
             </div>
+            <button id="gisOrgSearchBtn" class="btn btn-primary btn-sm" onclick="toggleGisOrgSearch()">Подключить</button>
           </div>
 
           <div class="card card-flush">
@@ -8515,7 +8513,7 @@ function renderGisOrgSearch() {
     btn.className = 'btn btn-outline btn-sm';
   } else {
     status.textContent = 'Не подключено';
-    status.className = 'badge badge-neutral';
+    status.className = 'badge badge-err';
     btn.textContent = 'Подключить';
     btn.className = 'btn btn-primary btn-sm';
   }
